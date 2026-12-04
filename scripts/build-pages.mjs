@@ -1,4 +1,4 @@
-import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
+import {mkdirSync,writeFileSync,readFileSync,existsSync,copyFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import worker from '../worker/index.js';
 
@@ -7,6 +7,10 @@ export function pagesHTML(html){
  const replacement=`async function api(path){const u=new URL(path,location.origin),file=u.pathname==='/api/news'?'news.json':u.pathname==='/api/constituents'?'constituents-'+u.searchParams.get('fund')+'.json':'quotes.json';const r=await fetch('./data/'+file+'?refresh='+Math.floor(Date.now()/60000),{cache:'no-store'});const j=await r.json();if(!r.ok||j.error)throw Error(j.error||'Data unavailable');if(file==='quotes.json'){const requested=(u.searchParams.get('symbols')||'TQQQ,TECL,HIMS,ORCL').split(',');return {...j,items:requested.map(symbol=>j.items.find(q=>q.symbol===symbol)||{symbol,error:'Quote unavailable'})};}return j;}`;
  if(!html.includes(old))throw Error('Browser API adapter changed; update the Pages exporter.');
  return html.replace(old,replacement).replace('href="/" class="brand"','href="./" class="brand"')
+ .replace('<section id="watchlist"',`<section aria-labelledby="stream-title" style="margin:20px 0 34px"><div class="section-head"><h2 id="stream-title">Continuously updating market watch</h2><span class="tag">TradingView · delayed market data</span></div><p class="meta">TQQQ, TECL, HIMS and ORCL update automatically while this page is open. Stock quotes are delayed by the exchange; these are not guaranteed real-time prices. Check the widget’s own market status and delay indicators.</p><div id="stream-watch" style="min-height:260px"><p class="meta">Loading updating quotes…</p></div><p class="meta">If a widget is unavailable, <a href="https://www.tradingview.com/markets/stocks-usa/" target="_blank" rel="noopener noreferrer">view U.S. markets on TradingView</a> or use the dated snapshot below.</p></section><section id="watchlist"`)
+ .replace('Your market watch','Latest collected snapshot')
+ .replace('<div class="table-scroll">',`<section aria-labelledby="company-stream-title" style="margin:20px 0"><h3 id="company-stream-title">Updating quotes for this company page</h3><p class="meta">Delayed TradingView quotes for the companies shown below. Search, change funds or turn the page to update this view. Symbol availability and delays depend on TradingView and the exchange.</p><div id="stream-companies" style="min-height:260px"><p class="meta">Choose companies using the table below.</p></div></section><h3>Collected company-price snapshot</h3><div class="table-scroll">`)
+ .replace('</body>','<script src="./market-widgets.js" defer></script></body>')
  .replace('USD · auto-refresh every 60 sec','USD · checks for updates every 60 sec')
  .replace('Data is fetched automatically on visits and refreshed while this page is open.','Data snapshots are refreshed by GitHub Actions every 30 minutes. This page checks for new snapshots every minute. Scheduled runs can be delayed; check source dates.')
  .replace('Constituent lists are refreshed from their source at least every six hours when requested.','Constituent lists are refreshed with each successful scheduled snapshot.')
@@ -40,6 +44,7 @@ export async function buildPages({readAPI=localAPI,out='pages-dist',seed='data-s
  // Source timestamps remain original even when a scheduled collection fails.
  for(const name of files)writeFileSync(out+'/data/'+name,JSON.stringify(dataset[name]));
  writeFileSync(out+'/index.html',page);writeFileSync(out+'/.nojekyll','');
+ copyFileSync(new URL('../public/market-widgets.js',import.meta.url),out+'/market-widgets.js');
  writeFileSync(out+'/data/status.json',JSON.stringify({builtAt:new Date().toISOString(),updateError,dataAsOf:dataset['quotes.json'].fetchedAt}));
  console.log('GitHub Pages build ready in '+out);
 }

@@ -14,7 +14,13 @@ Source: https://github.com/sevendreamzone1/us-market-brief
 
 The workflow caches the last snapshot. If collection fails, it retains that snapshot and shows an outage banner with original timestamps. A checked initial snapshot is included as the first-run fallback; it is not represented as current data. Failed collections do not advance the data timestamp.
 
-## Data contract
+## Continuously updating delayed quotes
+
+The public site now embeds free TradingView market watchlists for the four featured tickers and the visible ETF company page. They update in the visitor's browser independently of the 30-minute snapshot schedule. Fund selection, company search and pagination update the company watchlist. Collected prices stay in a separately labeled snapshot table. Unknown TECL symbol exchanges are omitted rather than guessed.
+
+TradingView states that its free stock widgets stream delayed exchange data: https://www.tradingview.com/widget-docs/faq/data/ . A paid personal TradingView subscription does not remove the widget delay. The provider iframe owns its quote dates and market status; the app does not claim a live connection or freshness merely because its script loaded. TradingView attribution and fallback links remain visible. Browser blocking or provider outages can prevent widgets from loading.
+
+## Collector data contract
 
 - `GET /api/news`: Google News U.S. top, business and technology RSS headlines within 48 hours; cached five minutes. Each story includes publisher, publication time and source link. Failed categories are exposed.
 - `GET /api/quotes?symbols=TQQQ,TECL,HIMS,ORCL`: Nasdaq last-reported quotes with price, change, market status, real-time flag and source trade date. Maximum 12 validated symbols. Cached one minute. Individual source failures return an unavailable item, never a fabricated price.
