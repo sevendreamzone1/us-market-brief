@@ -1,1 +1,1 @@
-{"name":"us-market-brief","private":true,"type":"module","scripts":{"build":"node scripts/build.mjs","test":"node --test tests/*.test.mjs","dev":"node scripts/preview.mjs"}}
+{"name":"us-market-brief","private":true,"type":"module","scripts":{"build":"node scripts/build-pages.mjs","build:worker":"node scripts/build.mjs","test":"node --test tests/*.test.mjs","dev":"node scripts/preview.mjs"}}

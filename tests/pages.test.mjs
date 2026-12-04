@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import worker from '../worker/index.js';
+import {pagesHTML,buildPages} from '../scripts/build-pages.mjs';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+test('Pages export uses repository-relative data paths and valid browser JavaScript',async()=>{const html=pagesHTML(await(await worker.fetch(new Request('https://test.local/'))).text());assert.ok(html.includes("fetch('./data/'"));assert.ok(html.includes('href="./" class="brand"'));assert.ok(html.includes('every 30 minutes'));assert.ok(!html.includes('fetch(path)'));new vm.Script(html.match(/<script>([\s\S]*?)<\/script>/)[1]);});
+test('Pages exporter fails when the browser API contract changes',()=>assert.throws(()=>pagesHTML('<html>other application</html>'),/adapter changed/));
+test('upstream outage retains original source dates and displays snapshot warning',async()=>{const root=mkdtempSync(join(tmpdir(),'market-pages-test-')),seed=join(root,'seed'),out=join(root,'output');mkdirSync(seed);const fetchedAt='2026-12-03T12:00:00Z';for(const name of ['news.json','quotes.json','constituents-TQQQ.json','constituents-TECL.json'])writeFileSync(join(seed,name),JSON.stringify({items:[],fetchedAt}));await buildPages({seed,out,readAPI:async()=>{throw Error('Upstream offline');}});assert.equal(JSON.parse(readFileSync(join(out,'data','quotes.json'))).fetchedAt,fetchedAt);assert.match(readFileSync(join(out,'index.html'),'utf8'),/latest automatic data collection failed/);assert.equal(JSON.parse(readFileSync(join(out,'data','status.json'))).dataAsOf,fetchedAt);});
