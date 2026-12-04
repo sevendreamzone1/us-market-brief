@@ -8,7 +8,7 @@ Working features: Google News U.S. top/business/technology feeds; Nasdaq quotes 
 
 User clarified that the site must be published on GitHub. Created public repository https://github.com/sevendreamzone1/us-market-brief. Prepared GitHub Pages export with relative data paths and a scheduled Actions workflow every 30 minutes, on pushes and manual dispatch. The site uses static data snapshots and does not require the Sites backend. Previous snapshot caching and source-date-preserving outage notices are implemented.
 
-Verification: original five data/API tests plus Pages export and outage tests; complete local data collection succeeded for all 145 unique quote symbols and both company lists. Browser automation tools are unavailable in this environment. GitHub source push, hosted Actions run and public HTTP checks follow.
+Verification: all eight automated tests passed. Complete local and hosted data collection succeeded for all 145 unique quote symbols and both company lists. GitHub Actions run 47289315163 completed build and deployment successfully for application commit 7c133970955ece93b28442a8881862f7ce8d06f3. Public HTML and all five JSON files returned HTTP 200. Hosted snapshot contained 145 available quotes, 36 headlines, 101 Nasdaq-100 securities and 76 technology-sector proxy companies, with updateError null. Check script: `node scripts/check-pages.mjs`. Browser automation tools are unavailable in this environment; visual interaction testing is not claimed.
 
 GitHub Pages target: https://sevendreamzone1.github.io/us-market-brief/. Earlier Sites deployment remains online; no unpublishing was requested. Reusable starter repository remains unchanged.
 
